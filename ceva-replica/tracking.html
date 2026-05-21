@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0891b2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wasl Logistics" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Track & Trace — Wasl Logistics | Real-Time Shipment Tracking</title>
+  <meta name="description" content="Track your shipment in real-time with Wasl Logistics. Get instant updates on location, status, and estimated delivery." />
+  <link rel="canonical" href="https://wasllogistics.com/tracking.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Track & Trace — Wasl Logistics" />
+  <meta property="og:description" content="Track your shipment in real-time with Wasl Logistics." />
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:title" content="Track & Trace — Wasl Logistics" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <div class="logo-area">
+        <a href="index.html">
+          <svg viewBox="0 0 200 60" width="120" height="36">
+            <g transform="translate(0,8)">
+              <circle cx="12" cy="22" r="4" fill="#0891b2"/>
+              <circle cx="28" cy="6" r="4" fill="#0891b2"/>
+              <circle cx="44" cy="22" r="4" fill="#0891b2"/>
+              <line x1="12" y1="22" x2="28" y2="6" stroke="#0891b2" stroke-width="2" stroke-linecap="round"/>
+              <line x1="28" y1="6" x2="44" y2="22" stroke="#0891b2" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="22" x2="44" y2="22" stroke="#0f172a" stroke-width="2" stroke-linecap="round" opacity="0.15"/>
+              <polygon points="44,18 50,22 44,26" fill="#0891b2"/>
+              <circle cx="20" cy="14" r="2" fill="#0f172a" opacity="0.25"/>
+              <circle cx="36" cy="14" r="2" fill="#0f172a" opacity="0.25"/>
+            </g>
+            <text x="62" y="30" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="800" fill="#0f172a" letter-spacing="3">WASL</text>
+            <text x="62" y="48" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="500" fill="#64748b" letter-spacing="1.5">LOGISTICS</text>
+          </svg>
+        </a>
+      </div>
+      <nav class="nav-main">
+        <a href="index.html">Home</a>
+        <a href="tracking.html" class="active">Tracking</a>
+        <a href="services.html">Services</a>
+        <a href="quote.html">Get a Quote</a>
+        <a href="about.html">About</a>
+        <a href="client-portal.html">Client Portal</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header-utils">
+        <a href="client-portal.html" class="btn btn-sm btn-outline">Client Login</a>
+        <a href="admin-login.html" class="btn btn-sm btn-outline">Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="track-hero gradient-mesh-dark">
+    <div class="container">
+      <h1>Track & Trace</h1>
+      <p>Enter your tracking number to see real-time shipment status</p>
+      <div class="track-box">
+        <div class="track-input-row">
+          <input id="track-input-main" type="text" placeholder="e.g. AE260522001" />
+          <button class="btn btn-accent btn-lg" onclick="showTracking()">Track</button>
+        </div>
+        <div class="track-examples">
+          Try: <code>EG260522001</code> &middot; <code>AE260522001</code> &middot; <code>AE260522002</code> 
+&middot; <code>AE260522003</code>
+        </div>
+      </div>
+
+      <div id="track-result" class="track-result"></div>
+    </div>
+  </section>
+
+  <section class="section section-light gradient-mesh">
+    <div class="container">
+      <h2 class="sec-title reveal">Other ways to track</h2>
+      <p class="sec-desc reveal">Use any of these methods to stay updated on your shipment.</p>
+      <div class="features-grid">
+        <div class="feature reveal tilt-card">
+          <div class="tilt-card-inner"><div class="tilt-content">
+          <div class="feature-icon-circle">&#9993;</div>
+          <div class="feature-num">EMAIL</div>
+          <h3>Email Notifications</h3>
+          <p>Automatic updates sent to your registered email at every key milestone.</p>
+          </div></div>
+        </div>
+        <div class="feature reveal anim-delay-1 tilt-card">
+          <div class="tilt-card-inner"><div class="tilt-content">
+          <div class="feature-icon-circle">&#128242;</div>
+          <div class="feature-num">SMS</div>
+          <h3>SMS Alerts</h3>
+          <p>Get instant text message notifications for delays, arrivals, and exceptions.</p>
+          </div></div>
+        </div>
+        <div class="feature reveal anim-delay-2 tilt-card">
+          <div class="tilt-card-inner"><div class="tilt-content">
+          <div class="feature-icon-circle">&#9881;</div>
+          <div class="feature-num">API</div>
+          <h3>API Integration</h3>
+          <p>Connect your systems to ours for automated tracking across your entire supply chain.</p>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-cols">
+        <div class="footer-col brand-col">
+          <div class="logo-sm">
+            <svg viewBox="0 0 200 60" width="120" height="36">
+              <g transform="translate(0,8)">
+                <circle cx="12" cy="22" r="4" fill="#0891b2"/>
+                <circle cx="28" cy="6" r="4" fill="#0891b2"/>
+                <circle cx="44" cy="22" r="4" fill="#0891b2"/>
+                <line x1="12" y1="22" x2="28" y2="6" stroke="#0891b2" stroke-width="2" stroke-linecap="round"/>
+                <line x1="28" y1="6" x2="44" y2="22" stroke="#0891b2" stroke-width="2" stroke-linecap="round"/>
+                <line x1="12" y1="22" x2="44" y2="22" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.2"/>
+                <polygon points="44,18 50,22 44,26" fill="#0891b2"/>
+                <circle cx="20" cy="14" r="2" fill="#fff" opacity="0.3"/>
+                <circle cx="36" cy="14" r="2" fill="#fff" opacity="0.3"/>
+              </g>
+              <text x="62" y="30" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="800" fill="#fff" letter-spacing="3">WASL</text>
+              <text x="62" y="48" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="500" fill="#64748b" letter-spacing="1.5">LOGISTICS</text>
+            </svg>
+          </div>
+          <p>Global freight forwarding, backed by Dubai's strategic location and a network spanning 170+ countries.</p>
+          <div class="social-links">
+            <a href="#">in</a>
+            <a href="#">ig</a>
+            <a href="#">x</a>
+            <a href="#">fb</a>
+            <a href="#">yt</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <a href="services.html#air">Air Freight</a>
+          <a href="services.html#ocean">Ocean Freight</a>
+          <a href="services.html#ground">Ground & Rail</a>
+          <a href="services.html#contract">Contract Logistics</a>
+          <a href="services.html#customs">Customs Brokerage</a>
+        </div>
+        <div class="footer-col">
+          <h4>Industries</h4>
+          <a href="services.html">Automotive</a>
+          <a href="services.html">Healthcare</a>
+          <a href="services.html">e-Commerce</a>
+          <a href="services.html">Energy</a>
+          <a href="services.html">Retail</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="about.html">About Wasl</a>
+          <a href="#">Careers</a>
+          <a href="#">Newsroom</a>
+          <a href="contact.html">Contact</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Access</h4>
+          <a href="tracking.html">Track Shipment</a>
+          <a href="quote.html">Get a Quote</a>
+          <a href="quote.html">Book Shipment</a>
+          <a href="#">myWasl Portal</a>
+          <a href="contact.html">Support</a>
+        </div>
+      </div>
+      <div class="footer-bot">
+        <span>&copy; 2026 Wasl Logistics FZCO. Dubai, UAE.</span>
+        <span class="sep">|</span>
+        <a href="#">Terms</a>
+        <span class="sep">|</span>
+        <a href="#">Sitemap</a>
+        <span class="sep">|</span>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="supabase-demo.js?v=3"></script>
+  <script>
+    async function showTracking(codeOverride) {
+      const input = document.getElementById('track-input-main');
+      var code;
+      if (typeof codeOverride === 'string' && codeOverride) {
+        code = codeOverride;
+      } else {
+        code = input.value.trim();
+      }
+      if (!code) return;
+      input.disabled = true;
+      document.querySelector('.track-box .btn').textContent = 'Searching...';
+      const shipment = await fetchShipment(code);
+      renderTimeline(shipment, false);
+      input.disabled = false;
+      document.querySelector('.track-box .btn').textContent = 'Track';
+    }
+    document.querySelectorAll('.track-examples code').forEach(function(el) {
+      el.addEventListener('click', function() {
+        document.getElementById('track-input-main').value = this.textContent;
+        showTracking();
+      });
+    });
+    document.getElementById('track-input-main').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') showTracking();
+    });
+
+  </script>
+<script src="effects.js"></script>
+</body>
+</html>

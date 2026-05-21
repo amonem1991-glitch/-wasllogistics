@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quick Fix Instructions</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background: #f8fafc; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 20px 0; }
+    h1 { color: #1e293b; }
+    h2 { color: #0891b2; font-size: 18px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    pre { background: #1e293b; color: #fff; padding: 16px; border-radius: 6px; overflow-x: auto; }
+    .step { background: #eff6ff; border-left: 4px solid #0891b2; padding: 12px; margin: 12px 0; }
+    .success { color: #059669; font-weight: bold; }
+    .error { color: #ef4444; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🔧 Wasl Logistics — Quick Fix</h1>
+  
+  <div class="card">
+    <h2>Step 1: Run SQL Script</h2>
+    <div class="step">
+      1. Go to: <code>https://supabase.com/dashboard</code><br>
+      2. Your project → <strong>SQL Editor</strong><br>
+      3. Copy script from: <code>database/clean-email-setup.sql</code><br>
+      4. Replace <code>your-email@example.com</code> with YOUR email<br>
+      5. Click <strong>Run</strong>
+    </div>
+  </div>
+  
+  <div class="card">
+    <h2>Step 2: Deploy to Netlify</h2>
+    <div class="step">
+      1. Go to: <code>https://app.netlify.com/</code><br>
+      2. Your site → <strong>Deploys</strong> tab<br>
+      3. Drag folder: <code>C:\Users\Mostafa Bayoumy\ceva-replica</code><br>
+      4. Wait 30-60 seconds
+    </div>
+  </div>
+  
+  <div class="card">
+    <h2>Step 3: Test</h2>
+    <div class="step">
+      1. Go to: <code>https://wasllogistics.com/admin.html</code><br>
+      2. Press <strong>Ctrl + Shift + R</strong> (hard refresh)<br>
+      3. Check:<br>
+         - <strong>📦 Shipments</strong> tab → Only shipment fields ✅<br>
+         - <strong>👤 Users</strong> tab → User management form ✅
+    </div>
+  </div>
+  
+  <div class="card">
+    <h2>What's Fixed:</h2>
+    <ul>
+      <li>✅ Shipment form clean (no user fields)</li>
+      <li>✅ Separate Users tab for admin management</li>
+      <li>✅ Email columns in database</li>
+      <li>✅ Email login works</li>
+      <li>✅ Edit user emails works</li>
+    </ul>
+  </div>
+</body>
+</html>

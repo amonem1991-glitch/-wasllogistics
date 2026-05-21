@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS admin_users (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('super', 'user')),
+  display_name TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE admin_users DISABLE ROW LEVEL SECURITY;
+
+ALTER TABLE shipments ADD COLUMN IF NOT EXISTS created_by TEXT;
+ALTER TABLE shipments ADD COLUMN IF NOT EXISTS created_by_role TEXT;

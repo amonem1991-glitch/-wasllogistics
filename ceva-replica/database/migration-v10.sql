@@ -1,0 +1,1 @@
+ALTER TABLE saved_clients ADD COLUMN IF NOT EXISTS country TEXT;

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debug — Wasl Logistics</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', Arial, sans-serif; background: #f8fafc; padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 { font-size: 24px; margin-bottom: 20px; color: #1e293b; }
+    .test-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+    .test-card h3 { font-size: 14px; margin-bottom: 8px; color: #0891b2; }
+    .test-card .result { font-size: 13px; color: #475569; white-space: pre-wrap; }
+    .success { color: #059669; font-weight: 700; }
+    .error { color: #ef4444; font-weight: 700; }
+    button { background: #0891b2; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; margin: 5px; }
+    button:hover { background: #0e7490; }
+    .input-group { margin: 10px 0; }
+    .input-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .input-group input { width: 100%; padding: 8px; border: 1.5px solid #e2e8f0; border-radius: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Wasl Logistics — Debug Console</h1>
+    
+    <div class="test-card">
+      <h3>Test 1: API Connection</h3>
+      <button onclick="testAPI()">Test API</button>
+      <div class="result" id="test1-result"></div>
+    </div>
+    
+    <div class="test-card">
+      <h3>Test 2: Get All Admin Users</h3>
+      <button onclick="getAllUsers()">Get Users</button>
+      <div class="result" id="test2-result"></div>
+    </div>
+    
+    <div class="test-card">
+      <h3>Test 3: Login by Username</h3>
+      <div class="input-group">
+        <label>Username:</label>
+        <input id="test-username" type="text" value="admin" />
+      </div>
+      <div class="input-group">
+        <label>Password:</label>
+        <input id="test-password" type="password" />
+      </div>
+      <button onclick="testUsernameLogin()">Test Login</button>
+      <div class="result" id="test3-result"></div>
+    </div>
+    
+    <div class="test-card">
+      <h3>Test 4: Login by Email</h3>
+      <div class="input-group">
+        <label>Email:</label>
+        <input id="test-email" type="email" placeholder="admin@wasllogistics.com" />
+      </div>
+      <div class="input-group">
+        <label>Password:</label>
+        <input id="test-email-password" type="password" />
+      </div>
+      <button onclick="testEmailLogin()">Test Email Login</button>
+      <div class="result" id="test4-result"></div>
+    </div>
+    
+    <div class="test-card">
+      <h3>Test 5: Update User Email</h3>
+      <div class="input-group">
+        <label>User ID:</label>
+        <input id="test-user-id" type="text" value="1" />
+      </div>
+      <div class="input-group">
+        <label>New Email:</label>
+        <input id="test-new-email" type="email" placeholder="new@email.com" />
+      </div>
+      <button onclick="testUpdateEmail()">Test Update</button>
+      <div class="result" id="test5-result"></div>
+    </div>
+    
+    <div class="test-card">
+      <h3>Console Output</h3>
+      <div class="result" id="console-output"></div>
+    </div>
+  </div>
+  
+  <script src="supabase-demo.js"></script>
+  <script>
+    var API = SUPABASE_URL + '/rest/v1';
+    var HEADERS = {
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+    };
+    
+    function log(msg, isError) {
+      var consoleDiv = document.getElementById('console-output');
+      consoleDiv.innerHTML += (new Date().toLocaleTimeString()) + ' - ' + msg + '\n';
+      if (isError) consoleDiv.className = 'result error';
+    }
+    
+    async function testAPI() {
+      var resultDiv = document.getElementById('test1-result');
+      resultDiv.innerHTML = 'Testing...';
+      try {
+        var r = await fetch(API + '/admin_users?select=id&limit=1', { headers: HEADERS });
+        var text = await r.text();
+        if (r.ok) {
+          resultDiv.innerHTML = '<span class="success">✅ API Connected!</span>\nStatus: ' + r.status + '\nResponse: ' + text.slice(0, 100);
+          log('API test passed');
+        } else {
+          resultDiv.innerHTML = '<span class="error">❌ API Error!</span>\nStatus: ' + r.status + '\nError: ' + text;
+          log('API test failed: ' + text, true);
+        }
+      } catch (e) {
+        resultDiv.innerHTML = '<span class="error">❌ Exception!</span>\n' + e.message;
+        log('API test exception: ' + e.message, true);
+      }
+    }
+    
+    async function getAllUsers() {
+      var resultDiv = document.getElementById('test2-result');
+      resultDiv.innerHTML = 'Fetching...';
+      try {
+        var r = await fetch(API + '/admin_users?select=id,username,email,secondary_email,role&order=username.asc', { headers: HEADERS });
+        var text = await r.text();
+        if (r.ok) {
+          var users = JSON.parse(text);
+          resultDiv.innerHTML = '<span class="success">✅ Found ' + users.length + ' users!</span>\n\n' + JSON.stringify(users, null, 2);
+          log('Get users passed: ' + users.length + ' users');
+        } else {
+          resultDiv.innerHTML = '<span class="error">❌ Error!</span>\nStatus: ' + r.status + '\nError: ' + text;
+          log('Get users failed: ' + text, true);
+        }
+      } catch (e) {
+        resultDiv.innerHTML = '<span class="error">❌ Exception!</span>\n' + e.message;
+        log('Get users exception: ' + e.message, true);
+      }
+    }
+    
+    async function sha256(str) {
+      var buf = new TextEncoder().encode(str);
+      var hash = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hash)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    
+    async function testUsernameLogin() {
+      var resultDiv = document.getElementById('test3-result');
+      var username = document.getElementById('test-username').value.trim().toLowerCase();
+      var password = document.getElementById('test-password').value;
+      var hash = await sha256(password);
+      
+      resultDiv.innerHTML = 'Testing username login...';
+      try {
+        var url = API + '/admin_users?username=eq.' + encodeURIComponent(username) + '&select=*';
+        var r = await fetch(url, { headers: HEADERS });
+        var text = await r.text();
+        var users = JSON.parse(text) || [];
+        
+        if (users.length > 0 && users[0].password_hash === hash) {
+          resultDiv.innerHTML = '<span class="success">✅ Login Successful!</span>\n\nUser: ' + JSON.stringify(users[0], null, 2);
+          log('Username login passed for: ' + username);
+        } else {
+          resultDiv.innerHTML = '<span class="error">❌ Login Failed!</span>\nUsers found: ' + users.length + '\nPassword match: ' + (users.length > 0 && users[0].password_hash === hash ? 'Yes' : 'No') + '\n\nResponse: ' + text;
+          log('Username login failed', true);
+        }
+      } catch (e) {
+        resultDiv.innerHTML = '<span class="error">❌ Exception!</span>\n' + e.message;
+        log('Username login exception: ' + e.message, true);
+      }
+    }
+    
+    async function testEmailLogin() {
+      var resultDiv = document.getElementById('test4-result');
+      var email = document.getElementById('test-email').value.trim().toLowerCase();
+      var password = document.getElementById('test-email-password').value;
+      var hash = await sha256(password);
+      
+      resultDiv.innerHTML = 'Testing email login...';
+      try {
+        var url = API + '/admin_users?email=eq.' + encodeURIComponent(email) + '&select=*';
+        var r = await fetch(url, { headers: HEADERS });
+        var text = await r.text();
+        var users = JSON.parse(text) || [];
+        
+        if (users.length > 0 && users[0].password_hash === hash) {
+          resultDiv.innerHTML = '<span class="success">✅ Email Login Successful!</span>\n\nUser: ' + JSON.stringify(users[0], null, 2);
+          log('Email login passed for: ' + email);
+        } else {
+          resultDiv.innerHTML = '<span class="error">❌ Email Login Failed!</span>\nUsers found: ' + users.length + '\nPassword match: ' + (users.length > 0 && users[0].password_hash === hash ? 'Yes' : 'No') + '\n\nResponse: ' + text;
+          log('Email login failed', true);
+        }
+      } catch (e) {
+        resultDiv.innerHTML = '<span class="error">❌ Exception!</span>\n' + e.message;
+        log('Email login exception: ' + e.message, true);
+      }
+    }
+    
+    async function testUpdateEmail() {
+      var resultDiv = document.getElementById('test5-result');
+      var userId = document.getElementById('test-user-id').value;
+      var newEmail = document.getElementById('test-new-email').value.trim();
+      
+      resultDiv.innerHTML = 'Testing email update...';
+      try {
+        var r = await fetch(API + '/admin_users?id=eq.' + userId, {
+          method: 'PATCH',
+          headers: Object.assign({ 'Prefer': 'return=representation' }, HEADERS),
+          body: JSON.stringify({ email: newEmail, secondary_email: 'backup@test.com' })
+        });
+        var text = await r.text();
+        
+        if (r.ok) {
+          resultDiv.innerHTML = '<span class="success">✅ Update Successful!</span>\n\nResponse: ' + text;
+          log('Email update passed for user ' + userId);
+        } else {
+          resultDiv.innerHTML = '<span class="error">❌ Update Failed!</span>\nStatus: ' + r.status + '\nError: ' + text;
+          log('Email update failed: ' + text, true);
+        }
+      } catch (e) {
+        resultDiv.innerHTML = '<span class="error">❌ Exception!</span>\n' + e.message;
+        log('Email update exception: ' + e.message, true);
+      }
+    }
+    
+    // Auto-run API test on load
+    window.addEventListener('load', function() {
+      log('Debug console loaded');
+      testAPI();
+    });
+  </script>
+</body>
+</html>

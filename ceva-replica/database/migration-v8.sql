@@ -1,0 +1,6 @@
+ALTER TABLE saved_clients ADD COLUMN IF NOT EXISTS legal_name TEXT;
+ALTER TABLE saved_clients ADD COLUMN IF NOT EXISTS tax_number TEXT;
+ALTER TABLE saved_clients ADD COLUMN IF NOT EXISTS email TEXT;
+ALTER TABLE saved_clients ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE saved_clients ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE saved_clients ADD COLUMN IF NOT EXISTS client_code TEXT;

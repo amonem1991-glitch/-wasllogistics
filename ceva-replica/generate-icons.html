@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Icon Generator</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f8fafc; }
+    .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    h1 { color: #0891b2; margin-bottom: 20px; }
+    .btn { display: inline-block; padding: 12px 24px; background: #0891b2; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin: 8px; }
+    .btn:hover { background: #0e7490; }
+    canvas { display: none; }
+    .preview { margin-top: 20px; text-align: center; }
+    .preview img { margin: 10px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .status { margin-top: 16px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; color: #047857; display: none; }
+    .error { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
+    .manual { margin-top: 20px; padding: 16px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; color: #9a3412; }
+    .manual code { background: #fff; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📱 PWA Icon Generator</h1>
+    
+    <div class="manual">
+      <strong>⚡ Quick Method:</strong> Use online converter instead:
+      <br><br>
+      1️⃣ <a href="https://svgtopng.com/" target="_blank" style="color:#0891b2;">Open svgtopng.com</a>
+      <br>
+      2️⃣ Upload <code>icon-192.svg</code> → Download 192x192 PNG
+      <br>
+      3️⃣ Upload <code>icon-512.svg</code> → Download 512x512 PNG
+      <br>
+      4️⃣ Save both PNGs in <code>ceva-replica</code> folder
+    </div>
+    
+    <hr style="margin:24px 0; border:none; border-top:1px solid #e2e8f0;">
+    
+    <h2 style="color:#0891b2; font-size:18px; margin-bottom:12px;">Or Generate Here:</h2>
+    <p style="color:#64748b; margin-bottom:16px;">Copy the SVG code below, paste it in the box, then click Generate</p>
+    
+    <div style="margin-bottom:16px;">
+      <label style="display:block; font-weight:600; color:#475569; margin-bottom:8px;">192x192 Icon:</label>
+      <textarea id="svg192" rows="6" style="width:100%; padding:12px; border:1.5px solid #e2e8f0; border-radius:8px; font-family:monospace; font-size:12px;" placeholder="Paste icon-192.svg content here..."></textarea>
+      <button class="btn" onclick="loadSVG192()" style="margin-top:8px; background:#475569;">📋 Load from File</button>
+    </div>
+    
+    <button class="btn" onclick="generate192()" id="btn192" disabled>🎨 Generate 192x192 PNG</button>
+    
+    <div id="status" class="status"></div>
+    <div class="preview" id="preview"></div>
+    <canvas id="canvas"></canvas>
+    
+    <input type="file" id="fileInput" accept=".svg" style="display:none;" onchange="handleFileSelect(event)">
+  </div>
+
+  <script>
+    let selectedSVG = null;
+    
+    function loadSVG192() {
+      document.getElementById('fileInput').click();
+    }
+    
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('svg192').value = e.target.result;
+        selectedSVG = e.target.result;
+        document.getElementById('btn192').disabled = false;
+        showStatus('✅ SVG loaded! Click "Generate" to create PNG', 'success');
+      };
+      reader.readAsText(file);
+    }
+    
+    function generate192() {
+      const svgText = document.getElementById('svg192').value;
+      if (!svgText) {
+        showStatus('❌ Please paste or load SVG content first', 'error');
+        return;
+      }
+      
+      const status = document.getElementById('status');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      showStatus('⏳ Generating icon...', 'success');
+      
+      createImageFromSVG(svgText, 192).then(img => {
+        canvas.width = 192;
+        canvas.height = 192;
+        ctx.clearRect(0, 0, 192, 192);
+        ctx.drawImage(img, 0, 0);
+        
+        const pngData = canvas.toDataURL('image/png');
+        
+        // Show preview
+        document.getElementById('preview').innerHTML = `
+          <div><strong>192x192 Preview:</strong></div>
+          <img src="${pngData}" width="96" height="96" alt="192 icon">
+        `;
+        
+        // Download
+        downloadFile('icon-192.png', pngData);
+        
+        showStatus('✅ icon-192.png downloaded! Check your downloads folder.', 'success');
+      }).catch(err => {
+        showStatus('❌ Error: ' + err.message, 'error');
+      });
+    }
+    
+    function createImageFromSVG(svgText, size) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+    
+    function downloadFile(filename, dataUrl) {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    
+    function showStatus(text, type) {
+      const status = document.getElementById('status');
+      status.textContent = text;
+      status.style.display = 'block';
+      status.className = 'status ' + (type === 'error' ? 'error' : '');
+    }
+  </script>
+</body>
+</html>

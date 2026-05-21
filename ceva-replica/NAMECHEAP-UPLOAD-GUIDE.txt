@@ -1,0 +1,84 @@
+=====================================
+NAMECHEAP HOSTING - UPLOAD GUIDE
+=====================================
+
+STEP 1: Login to Namecheap
+-------------------------------------
+1. Go to: https://www.namecheap.com
+2. Login with your account
+3. Go to: Hosting List
+4. Click "Manage" on your hosting plan
+
+STEP 2: Open File Manager
+-------------------------------------
+1. Click "cPanel" OR "File Manager"
+2. Navigate to: public_html folder
+3. Delete any existing files (like default.html)
+
+STEP 3: Upload Files
+-------------------------------------
+1. Click "Upload" button
+2. Select ALL files from:
+   C:\Users\Mostafa Bayoumy\ceva-replica\
+   
+Files to upload:
+- index.html
+- tracking.html
+- quote.html
+- services.html
+- about.html
+- contact.html
+- client-portal.html
+- admin-login.html
+- admin.html
+- style.css
+- supabase-demo.js
+- pwa.js
+- service-worker.js
+- manifest.json
+- chatbot.js
+- effects.js
+- favicon.svg
+- icon-192.svg
+- icon-512.svg
+- (any other .html, .css, .js files)
+
+3. Wait for upload to complete
+4. Click "Go Back" to public_html
+
+STEP 4: Enable SSL/HTTPS
+-------------------------------------
+1. In cPanel, find "SSL/TLS Status"
+2. Select wasllogistics.com
+3. Click "Run AutoSSL" or "Install SSL"
+4. Wait 5-10 minutes
+5. Your site will have HTTPS!
+
+STEP 5: Test Your Site
+-------------------------------------
+1. Open: https://wasllogistics.com
+2. Check all pages work
+3. Test admin panel
+4. Test on mobile
+
+DONE! ✅
+
+=====================================
+TROUBLESHOOTING
+=====================================
+
+If site shows error:
+- Make sure index.html is in public_html (not inside subfolder)
+- Check file permissions (should be 644 for files, 755 for folders)
+- Clear browser cache (Ctrl + Shift + R)
+
+If PWA not working:
+- Make sure manifest.json uploaded
+- Make sure service-worker.js uploaded
+- Must use HTTPS (not HTTP)
+
+If email stops working:
+- Email is separate! Won't be affected
+- MX records stay same on Namecheap
+
+=====================================

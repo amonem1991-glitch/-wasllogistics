@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Portal — Wasl Logistics</title>
+  <meta name="description" content="Access your Wasl Logistics client portal to track shipments, view invoices, and manage your account." />
+  <link rel="canonical" href="https://wasllogistics.com/client-portal.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wasllogistics.com/client-portal.html" />
+  <meta property="og:title" content="Client Portal — Wasl Logistics" />
+  <meta property="og:description" content="Track shipments and manage your Wasl Logistics account." />
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://wasllogistics.com/client-portal.html" />
+  <meta property="twitter:title" content="Client Portal — Wasl Logistics" />
+  <meta property="twitter:description" content="Track shipments and manage your Wasl Logistics account." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    .portal-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff; padding: 60px 0 50px; text-align: center;
+    }
+    .portal-hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .portal-hero h1 span { color: #22d3ee; }
+    .portal-hero p { color: #94a3b8; font-size: 15px; }
+
+    .login-box {
+      max-width: 420px; margin: -30px auto 30px; background: #fff;
+      border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px;
+      position: relative; z-index: 2; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .login-box h2 { font-size: 18px; margin-bottom: 6px; }
+    .login-box p { font-size: 13px; color: #64748b; margin-bottom: 18px; }
+    .login-box .input-row { display: flex; gap: 10px; }
+    .login-box input {
+      flex: 1; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 6px;
+      font-size: 14px; font-family: inherit; outline: none;
+    }
+    .login-box input:focus { border-color: #0891b2; }
+
+    .portal-dash { display: none; }
+    .portal-dash.visible { display: block; }
+    .login-box.hidden { display: none; }
+
+    .dash-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0;
+    }
+    .dash-header h2 { font-size: 18px; }
+    .dash-header .client-badge {
+      background: #0891b2; color: #fff; padding: 4px 12px; border-radius: 6px;
+      font-size: 12px; font-weight: 600;
+    }
+    .dash-header .logout-btn {
+      background: none; border: 1px solid #e2e8f0; padding: 6px 14px;
+      border-radius: 6px; font-size: 12px; cursor: pointer; color: #64748b;
+    }
+    .dash-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .dash-header .download-btn {
+      background: #0891b2; border: 1px solid #0891b2; padding: 6px 14px;
+      border-radius: 6px; font-size: 12px; cursor: pointer; color: #fff; font-weight: 600;
+    }
+
+    .shipment-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 18px 20px; margin-bottom: 12px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .shipment-card:hover { border-color: #0891b2; box-shadow: 0 2px 10px rgba(8,145,178,0.08); }
+    .shipment-card .top {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .shipment-card .top .tracking { font-weight: 700; font-size: 15px; color: #0f172a; }
+    .shipment-card .route { font-size: 13px; color: #64748b; }
+    .shipment-card .meta { font-size: 12px; color: #94a3b8; margin-top: 6px; display: flex; gap: 16px; }
+
+    .detail-view { display: none; }
+    .detail-view.visible { display: block; }
+    .detail-view .back-btn {
+      background: none; border: none; color: #0891b2; font-weight: 600;
+      font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 16px;
+    }
+
+    .info-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 16px; margin-bottom: 20px; font-size: 13px;
+    }
+    .info-grid .label { color: #64748b; font-size: 11px; }
+    .info-grid .value { font-weight: 600; color: #1e293b; }
+
+    .no-shipments {
+      text-align: center; padding: 50px; color: #94a3b8; font-size: 14px;
+    }
+    .no-shipments strong { color: #0891b2; }
+
+    .portal-loading { text-align: center; padding: 40px; color: #94a3b8; }
+    .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #e2e8f0; border-top-color: #0891b2; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-row">
+    <div class="logo-area">
+      <a href="index.html">
+        <svg viewBox="0 0 200 60" width="120" height="36">
+          <g transform="translate(0,8)">
+            <circle cx="12" cy="22" r="4" fill="#0891b2"/>
+            <circle cx="28" cy="6" r="4" fill="#0891b2"/>
+            <circle cx="44" cy="22" r="4" fill="#0891b2"/>
+            <line x1="12" y1="22" x2="28" y2="6" stroke="#0891b2" stroke-width="2" stroke-linecap="round"/>
+            <line x1="28" y1="6" x2="44" y2="22" stroke="#0891b2" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="22" x2="44" y2="22" stroke="#0f172a" stroke-width="2" stroke-linecap="round" opacity="0.15"/>
+            <polygon points="44,18 50,22 44,26" fill="#0891b2"/>
+            <circle cx="20" cy="14" r="2" fill="#0f172a" opacity="0.25"/>
+            <circle cx="36" cy="14" r="2" fill="#0f172a" opacity="0.25"/>
+          </g>
+          <text x="62" y="30" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="800" fill="#0f172a" letter-spacing="3">WASL</text>
+          <text x="62" y="48" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="500" fill="#64748b" letter-spacing="1.5">LOGISTICS</text>
+        </svg>
+      </a>
+    </div>
+    <nav class="nav-main">
+      <a href="index.html">Home</a>
+      <a href="tracking.html">Tracking</a>
+      <a href="services.html">Services</a>
+      <a href="quote.html">Get a Quote</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="client-portal.html" class="active">Client Portal</a>
+    </nav>
+    <div class="header-utils">
+      <a href="client-portal.html" class="btn btn-sm btn-outline">Client Login</a>
+      <a href="admin-login.html" class="btn btn-sm btn-outline">Admin</a>
+    </div>
+  </div>
+</header>
+
+<section class="portal-hero">
+  <div class="container">
+    <h1>Wasl <span>Client Portal</span></h1>
+    <p>View your shipments in real time</p>
+  </div>
+</section>
+
+  <div class="container">
+  <!-- Login Box -->
+  <div class="login-box reveal" id="loginBox">
+    <h2>Client Login</h2>
+    <p>Enter your credentials provided by your Wasl Logistics representative.</p>
+    <form autocomplete="off" onsubmit="event.preventDefault();login()">
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:4px;">Username</label>
+      <input id="client-username" type="text" placeholder="Username" autocomplete="off" style="width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:6px;font-size:14px;font-family:inherit;outline:none;" onkeydown="if(event.key==='Enter')document.getElementById('client-password').focus()" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:4px;">Password</label>
+      <input id="client-password" type="password" placeholder="Password" autocomplete="new-password" style="width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:6px;font-size:14px;font-family:inherit;outline:none;" onkeydown="if(event.key==='Enter')login()" />
+    </div>
+    <button class="btn btn-accent" onclick="login()" style="width:100%;padding:12px;">Sign In</button>
+    </form>
+    <div id="login-error" style="color:#ef4444;font-size:13px;margin-top:10px;display:none;"></div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="portal-dash" id="portalDash">
+    <div class="dash-header">
+      <div>
+        <h2>Your Shipments</h2>
+        <span class="client-badge" id="clientCodeBadge"></span>
+      </div>
+      <div class="dash-actions">
+        <button class="download-btn" onclick="downloadClientCSV()">Download CSV</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div id="shipmentsList"></div>
+    <div id="portalLoading" class="portal-loading" style="display:none;"><div class="spinner"></div></div>
+
+    <!-- Detail View -->
+    <div class="detail-view" id="detailView">
+      <button class="back-btn" onclick="showList()">&larr; Back to all shipments</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer" style="margin-top:60px;">
+  <div class="container">
+    <div class="footer-bottom">
+      <p>&copy; 2026 Wasl Logistics. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="supabase-demo.js?v=3"></script>
+<script>
+const API = SUPABASE_URL + '/rest/v1';
+const HEADERS = {
+  'apikey': SUPABASE_ANON_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+  'Content-Type': 'application/json',
+};
+
+async function api(method, path) {
+  const r = await fetch(API + path, { method, headers: HEADERS });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function sha256(str) {
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function normalizeLoginText(str) {
+  return (str || '').trim().toLowerCase();
+}
+
+let currentShipments = [];
+let currentClientCode = '';
+let currentClientName = '';
+let sessionTimer = null;
+const CLIENT_SESSION_KEY = 'wasl_client_session';
+const CLIENT_SESSION_MS = 60 * 60 * 1000;
+
+function setClientSession(client) {
+  const session = {
+    client_code: client.client_code || '',
+    client_name: client.name || '',
+    username: client.client_username || '',
+    expires_at: Date.now() + CLIENT_SESSION_MS
+  };
+  localStorage.setItem(CLIENT_SESSION_KEY, JSON.stringify(session));
+  scheduleSessionExpiry(session.expires_at);
+}
+
+function getClientSession() {
+  try {
+    const raw = localStorage.getItem(CLIENT_SESSION_KEY);
+    if (!raw) return null;
+    const session = JSON.parse(raw);
+    if (!session || !session.expires_at || Date.now() >= session.expires_at) {
+      localStorage.removeItem(CLIENT_SESSION_KEY);
+      return null;
+    }
+    return session;
+  } catch {
+    localStorage.removeItem(CLIENT_SESSION_KEY);
+    return null;
+  }
+}
+
+function scheduleSessionExpiry(expiresAt) {
+  if (sessionTimer) clearTimeout(sessionTimer);
+  const delay = Math.max(0, expiresAt - Date.now());
+  sessionTimer = setTimeout(function() {
+    alert('Your client portal session has expired. Please sign in again.');
+    logout();
+  }, delay);
+}
+
+function ensureActiveSession() {
+  if (!currentClientCode) return true;
+  if (getClientSession()) return true;
+  alert('Your client portal session has expired. Please sign in again.');
+  logout();
+  return false;
+}
+
+async function loadClientDashboard(clientCode, clientName) {
+  currentClientCode = clientCode || '';
+  currentClientName = clientName || '';
+  const data = await api('GET', '/shipments?select=*&client_code=eq.' + encodeURIComponent(currentClientCode) + '&order=created_at.desc');
+  currentShipments = Array.isArray(data) ? data : [];
+  document.getElementById('portalLoading').style.display = 'none';
+  document.getElementById('clientCodeBadge').textContent = currentClientName || currentClientCode;
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('portalDash').classList.add('visible');
+  if (currentShipments.length === 0) {
+    document.getElementById('shipmentsList').innerHTML = '<div class="no-shipments">No shipments found.</div>';
+  } else {
+    renderList();
+  }
+}
+
+async function login() {
+  const username = normalizeLoginText(document.getElementById('client-username').value);
+  const password = document.getElementById('client-password').value;
+  const errEl = document.getElementById('login-error');
+  if (!username || !password) { errEl.textContent = 'Please enter both username and password.'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+  document.getElementById('portalLoading').style.display = 'block';
+
+  try {
+    const hash = await sha256(password);
+    const users = await api('GET', '/saved_clients?select=*&client_username=ilike.' + encodeURIComponent(username) + '&limit=1');
+    if (!Array.isArray(users) || users.length === 0 || users[0].client_password_hash !== hash) {
+      document.getElementById('portalLoading').style.display = 'none';
+      errEl.textContent = 'Invalid username or password.';
+      errEl.style.display = 'block';
+      return;
+    }
+    const client = users[0];
+    setClientSession(client);
+    await loadClientDashboard(client.client_code || '', client.name || username);
+  } catch (e) {
+    document.getElementById('portalLoading').style.display = 'none';
+    errEl.textContent = 'Error connecting. Please try again.';
+    errEl.style.display = 'block';
+  }
+}
+
+function logout() {
+  localStorage.removeItem(CLIENT_SESSION_KEY);
+  if (sessionTimer) clearTimeout(sessionTimer);
+  sessionTimer = null;
+  document.getElementById('loginBox').classList.remove('hidden');
+  document.getElementById('portalDash').classList.remove('visible');
+  document.getElementById('client-username').value = '';
+  document.getElementById('client-password').value = '';
+  document.getElementById('detailView').classList.remove('visible');
+  document.getElementById('login-error').style.display = 'none';
+  currentShipments = [];
+  currentClientCode = '';
+  currentClientName = '';
+}
+
+function renderList() {
+  document.getElementById('detailView').classList.remove('visible');
+  const container = document.getElementById('shipmentsList');
+
+  container.innerHTML = currentShipments.map(s => {
+    const route = (s.origin_city || '?') + ' &rarr; ' + (s.dest_city || '?');
+    const statusClass = s.status.toLowerCase().includes('transit') ? 'status-badge'
+      : s.status.toLowerCase().includes('customs') ? 'status-badge'
+      : s.status.toLowerCase().includes('deliver') ? 'status-badge'
+      : 'status-badge';
+    return `<div class="shipment-card" onclick="showDetail('${s.tracking_no}')">
+      <div class="top">
+        <span class="tracking">${s.tracking_no}</span>
+        <span class="${statusClass}" style="font-size:11px;padding:2px 10px;">${s.status}</span>
+      </div>
+      <div class="route">${route}</div>
+      <div class="meta">
+        <span>Mode: ${s.mode}</span>
+        <span>Carrier: ${s.carrier || '—'}</span>
+        ${s.goods_type ? '<span>Goods: ' + s.goods_type + '</span>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function showDetail(trackingNo) {
+  if (!ensureActiveSession()) return;
+  document.getElementById('shipmentsList').style.display = 'none';
+  const dv = document.getElementById('detailView');
+  dv.classList.add('visible');
+
+  const shipment = currentShipments.find(s => s.tracking_no === trackingNo);
+  if (!shipment) return;
+
+  // Fetch tracking events
+  let events = [];
+  try {
+    events = await api('GET', '/tracking_events?select=*&shipment_id=eq.' + shipment.id + '&order=event_time.desc');
+  } catch {}
+
+  const route = (shipment.origin_city || '?') + ', ' + (shipment.origin_country || '') + ' &rarr; ' + (shipment.dest_city || '?') + ', ' + (shipment.dest_country || '');
+
+  let dimsHtml = '';
+  if (shipment.dimensions && Array.isArray(shipment.dimensions) && shipment.dimensions.length > 0) {
+    dimsHtml = shipment.dimensions.map(d =>
+      '<span style="display:inline-block;background:#f1f5f9;padding:2px 8px;border-radius:4px;font-size:11px;margin:2px;">' +
+      d.quantity + 'x ' + d.length + 'x' + d.width + 'x' + d.height + ' cm</span>'
+    ).join(' ');
+  }
+
+  const statusClass = 'badge ' + (shipment.status.toLowerCase().includes('transit') ? 'transit'
+    : shipment.status.toLowerCase().includes('customs') ? 'customs'
+    : shipment.status.toLowerCase().includes('deliver') ? 'delivered' : 'booked');
+
+  document.getElementById('detailContent').innerHTML = `
+    <h3 style="margin-bottom:12px;">${shipment.tracking_no} <span class="${statusClass}" style="font-size:11px;padding:2px 10px;margin-left:8px;">${shipment.status}</span></h3>
+    <div class="info-grid">
+      <div>
+        <div class="label">Route</div>
+        <div class="value">${route}</div>
+        <div class="label" style="margin-top:8px;">Mode</div>
+        <div class="value">${shipment.mode}</div>
+      </div>
+      <div>
+        <div class="label">Carrier</div>
+        <div class="value">${shipment.carrier || '—'}</div>
+        <div class="label" style="margin-top:8px;">HAWB</div>
+        <div class="value">${shipment.hawb || '—'}</div>
+        <div class="label" style="margin-top:8px;">MAWB</div>
+        <div class="value">${shipment.mawb || '—'}</div>
+      </div>
+      <div>
+        <div class="label">Port of Loading</div>
+        <div class="value">${displayPort(shipment.port_of_loading, shipment.mode)}</div>
+        <div class="label" style="margin-top:8px;">Port of Discharge</div>
+        <div class="value">${displayPort(shipment.port_of_discharge, shipment.mode)}</div>
+        <div class="label" style="margin-top:8px;">Cargo</div>
+        <div class="value">${shipment.goods_type || '—'}</div>
+        <div class="label" style="margin-top:8px;">Packaging</div>
+        <div class="value">${shipment.package_count || ''} ${shipment.package_type || ''}</div>
+      </div>
+    </div>
+
+    ${(shipment.pickup_estimated || shipment.pickup_actual || shipment.etd || shipment.atd || shipment.eta || shipment.ata) ? `
+    <h4 style="font-size:13px;font-weight:600;color:#0f766e;margin-bottom:8px;">Key Dates</h4>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;font-size:13px;margin-bottom:20px;">
+      <div><strong>Pickup</strong><br><span style="color:#64748b;font-size:12px;">Est: ${shipment.pickup_estimated ? new Date(shipment.pickup_estimated).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}<br>Act: ${shipment.pickup_actual ? new Date(shipment.pickup_actual).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}</span></div>
+      <div><strong>Departure</strong><br><span style="color:#64748b;font-size:12px;">Est: ${shipment.etd ? new Date(shipment.etd).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}<br>Act: ${shipment.atd ? new Date(shipment.atd).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}</span></div>
+      <div><strong>Arrival</strong><br><span style="color:#64748b;font-size:12px;">Est: ${shipment.eta ? new Date(shipment.eta).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}<br>Act: ${shipment.ata ? new Date(shipment.ata).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}</span></div>
+    </div>` : ''}
+
+    ${dimsHtml ? '<div style="margin-bottom:16px;">' + dimsHtml + '</div>' : ''}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;font-size:13px;">
+      ${shipment.actual_weight_kg ? '<div><span style="color:#64748b;">Actual Wt:</span> <strong>' + shipment.actual_weight_kg + ' kg</strong></div>' : ''}
+      ${shipment.chargeable_weight_kg ? '<div><span style="color:#64748b;">Chargeable:</span> <strong>' + shipment.chargeable_weight_kg + ' kg</strong></div>' : ''}
+      ${shipment.volume_cbm ? '<div><span style="color:#64748b;">Volume:</span> <strong>' + shipment.volume_cbm + ' CBM</strong></div>' : ''}
+      ${shipment.freight_terms ? '<div><span style="color:#64748b;">Incoterms:</span> <strong>' + shipment.freight_terms + '</strong> <span style="color:#64748b;font-size:11px;">(' + (shipment.freight_payment || '') + ')</span></div>' : ''}
+    </div>
+
+    <h4 style="font-size:14px;margin-bottom:12px;">Tracking Timeline</h4>
+    <div class="track-timeline">
+      ${(events.length > 0 ? events : []).map((e, i) => `
+        <div class="timeline-item ${i === 0 ? 'active' : 'done'}">
+          <h4>${e.event}</h4>
+          <p>${e.location || ''}</p>
+          <time>${new Date(e.event_time).toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' })}</time>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function showList() {
+  document.getElementById('detailView').classList.remove('visible');
+  document.getElementById('shipmentsList').style.display = 'block';
+}
+
+function csvCell(value) {
+  const text = value == null ? '' : String(value);
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function formatDate(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return value;
+  return d.toISOString().slice(0, 10);
+}
+
+async function downloadClientCSV() {
+  const session = getClientSession();
+  if (!session || !currentClientCode) {
+    alert('Your session has expired. Please sign in again.');
+    logout();
+    return;
+  }
+
+  try {
+    document.getElementById('portalLoading').style.display = 'block';
+    const invoices = await api('GET', '/invoices?select=*&client_code=eq.' + encodeURIComponent(currentClientCode) + '&status=eq.Sent&order=created_at.desc');
+    const invoiceList = Array.isArray(invoices) ? invoices : [];
+    const invoiceByShipment = {};
+    invoiceList.forEach(function(inv) {
+      if (inv.shipment_tracking_no) invoiceByShipment[inv.shipment_tracking_no] = inv;
+    });
+
+    const invoiceIds = invoiceList.map(function(inv) { return inv.id; }).filter(Boolean);
+    let chargeMap = {};
+    if (invoiceIds.length > 0) {
+      const charges = await api('GET', '/invoice_charges?select=*&invoice_id=in.(' + invoiceIds.map(encodeURIComponent).join(',') + ')&order=id.asc');
+      if (Array.isArray(charges)) {
+        charges.forEach(function(c) {
+          if (!chargeMap[c.invoice_id]) chargeMap[c.invoice_id] = [];
+          chargeMap[c.invoice_id].push(c);
+        });
+      }
+    }
+
+    const headers = [
+      'Tracking No','Client Code','Client Name','Origin','Destination','POL','POD','Carrier','Mode','Shipment Status',
+      'ETD','ATD','ETA','ATA','Pickup Estimated','Pickup Actual','Goods','Packages','Actual Weight KG','Chargeable Weight KG','Volume CBM','Incoterms','Freight Payment','Shipment Created Date',
+      'Invoice No','Invoice Status','Invoice Date','Payment Terms','Invoice Currency','Invoice Subtotal','Invoice VAT','Invoice Total',
+      'Invoice Charge Types','Invoice Charge Values','Invoice Charge Currencies'
+    ];
+
+    const rows = [headers];
+    currentShipments.forEach(function(s) {
+      const inv = invoiceByShipment[s.tracking_no] || {};
+      const charges = inv.id ? (chargeMap[inv.id] || []) : [];
+      rows.push([
+        s.tracking_no || '',
+        s.client_code || currentClientCode,
+        s.client_name || currentClientName,
+        ((s.origin_city || '') + (s.origin_country ? ', ' + s.origin_country : '')).trim(),
+        ((s.dest_city || '') + (s.dest_country ? ', ' + s.dest_country : '')).trim(),
+        s.port_of_loading || '',
+        s.port_of_discharge || '',
+        s.carrier || '',
+        s.mode || '',
+        s.status || '',
+        formatDate(s.etd),
+        formatDate(s.atd),
+        formatDate(s.eta),
+        formatDate(s.ata),
+        formatDate(s.pickup_estimated),
+        formatDate(s.pickup_actual),
+        s.goods_type || '',
+        ((s.package_count || '') + ' ' + (s.package_type || '')).trim(),
+        s.actual_weight_kg || '',
+        s.chargeable_weight_kg || '',
+        s.volume_cbm || '',
+        s.freight_terms || '',
+        s.freight_payment || '',
+        formatDate(s.created_at),
+        inv.invoice_no || '',
+        inv.status || '',
+        formatDate(inv.created_at),
+        inv.payment_terms ? inv.payment_terms + ' days' : '',
+        inv.base_currency || 'AED',
+        inv.subtotal || '',
+        inv.tax_amount || '',
+        inv.total || '',
+        charges.map(function(c) { return c.charge_type || c.description || ''; }).join(' | '),
+        charges.map(function(c) { return c.amount_aed || c.amount || ''; }).join(' | '),
+        charges.map(function(c) { return c.currency || inv.base_currency || 'AED'; }).join(' | ')
+      ]);
+    });
+
+    const csv = rows.map(function(row) { return row.map(csvCell).join(','); }).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wasl-client-shipments-' + currentClientCode + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) {
+    alert('CSV download failed: ' + (e.message || 'Unknown error'));
+  } finally {
+    document.getElementById('portalLoading').style.display = 'none';
+  }
+}
+
+(async function restoreClientSession() {
+  const session = getClientSession();
+  if (!session) return;
+  try {
+    document.getElementById('portalLoading').style.display = 'block';
+    scheduleSessionExpiry(session.expires_at);
+    await loadClientDashboard(session.client_code, session.client_name || session.username);
+  } catch (e) {
+    logout();
+  }
+})();
+
+window.addEventListener('focus', ensureActiveSession);
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) ensureActiveSession();
+});
+</script>
+<script src="effects.js"></script>
+</body>
+</html>

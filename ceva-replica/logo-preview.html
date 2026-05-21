@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logo Concepts — Wasl Logistics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; padding: 60px 24px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .desc { color: #64748b; margin-bottom: 48px; font-size: 16px; }
+    .logos { display: flex; flex-direction: column; gap: 40px; }
+    .logo-card { background: #fff; border: 1px solid #f1f5f9; border-radius: 16px; padding: 40px; display: flex; align-items: center; gap: 40px; transition: box-shadow 0.3s; }
+    .logo-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+    .logo-preview { flex-shrink: 0; }
+    .logo-info h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .logo-info p { font-size: 14px; color: #64748b; line-height: 1.6; }
+    .logo-info .tag { display: inline-block; background: #f1f5f9; color: #475569; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 4px; margin-top: 10px; }
+    .choose-btn { display: inline-block; margin-top: 14px; padding: 8px 20px; background: #0891b2; color: #fff; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none; }
+    .choose-btn:hover { background: #0e7490; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Wasl Logistics — Logo Concepts</h1>
+    <p class="desc">Three directions for the brand mark. Click "Choose" to preview it on the site.</p>
+    <div class="logos">
+
+      <div class="logo-card">
+        <div class="logo-preview">
+          <img src="assets/logo-network.svg" alt="Network Nodes" width="200" />
+        </div>
+        <div class="logo-info">
+          <h3>Network Nodes</h3>
+          <p>Connected dots forming a forward-moving route — represents <strong>Wasl = connection</strong>. Modern, tech-forward, clean.</p>
+          <span class="tag">#connected #network #forward</span>
+          <br/>
+          <a href="#" class="choose-btn" onclick="selectLogo('logo-network.svg')">Choose</a>
+        </div>
+      </div>
+
+      <div class="logo-card">
+        <div class="logo-preview">
+          <img src="assets/logo-compass.svg" alt="Compass" width="200" />
+        </div>
+        <div class="logo-info">
+          <h3>Global Compass</h3>
+          <p>A compass mark with a directional arrow — represents <strong>global reach and guidance</strong>. Classic logistics feel.</p>
+          <span class="tag">#global #navigation #trust</span>
+          <br/>
+          <a href="#" class="choose-btn" onclick="selectLogo('logo-compass.svg')">Choose</a>
+        </div>
+      </div>
+
+      <div class="logo-card">
+        <div class="logo-preview">
+          <img src="assets/logo-arrow.svg" alt="Bold W Arrow" width="200" />
+        </div>
+        <div class="logo-info">
+          <h3>Bold W + Arrow</h3>
+          <p>A striking "W" built from angular strokes with an integrated forward arrow — <strong>speed, momentum, logistics</strong>.</p>
+          <span class="tag">#bold #dynamic #modern</span>
+          <br/>
+          <a href="#" class="choose-btn" onclick="selectLogo('logo-arrow.svg')">Choose</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script>
+    function selectLogo(file) {
+      localStorage.setItem('wasl-logo', file);
+      document.querySelectorAll('.logo-card').forEach(c => c.style.borderColor = '#f1f5f9');
+      event.target.closest('.logo-card').style.borderColor = '#0891b2';
+      alert('Logo selected! Close this and tell me your choice so I can apply it site-wide.');
+    }
+  </script>
+</body>
+</html>

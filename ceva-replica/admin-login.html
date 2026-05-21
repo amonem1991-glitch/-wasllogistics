@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0891b2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wasl Logistics" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Admin Login — Wasl Logistics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#0f172a; color:#fff; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+    .login-card { background:#1e293b; border:1px solid #334155; border-radius:16px; padding:40px; width:380px; max-width:90vw; }
+    .login-card h1 { font-size:22px; font-weight:800; text-align:center; margin-bottom:4px; }
+    .login-card h1 span { color:#22d3ee; }
+    .login-card .sub { text-align:center; color:#94a3b8; font-size:13px; margin-bottom:28px; }
+    .login-card label { display:block; font-size:12px; font-weight:600; color:#94a3b8; margin-bottom:4px; }
+    .login-card input { width:100%; padding:10px 12px; border:1.5px solid #334155; border-radius:8px; font-size:14px; font-family:inherit; outline:none; background:#0f172a; color:#fff; margin-bottom:16px; }
+    .login-card input:focus { border-color:#0891b2; }
+    .login-card .btn { width:100%; padding:12px; border:none; border-radius:8px; font-weight:700; font-size:14px; cursor:pointer; background:#0891b2; color:#fff; transition:background 0.2s; }
+    .login-card .btn:hover { background:#0e7490; }
+    .login-card .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .login-card .error { color:#ef4444; font-size:12px; text-align:center; margin-top:12px; display:none; }
+    .login-card .loader { text-align:center; margin-top:12px; font-size:13px; color:#94a3b8; display:none; }
+    .login-card .password-requirements { font-size:11px; color:#64748b; margin-top:8px; padding:8px; background:#0f172a; border-radius:6px; }
+    .login-card .password-requirements ul { list-style:none; padding-left:0; margin:4px 0 0; }
+    .login-card .password-requirements li { margin:2px 0; }
+    .login-card .password-requirements .ok { color:#10b981; }
+    .login-card .password-requirements .fail { color:#ef4444; }
+    .logo { text-align:center; margin-bottom:20px; }
+    .logo svg { width:48px; height:48px; }
+  </style>
+</head>
+<body>
+<div class="login-card">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+    </svg>
+  </div>
+  <h1>Wasl <span>Admin</span></h1>
+  <p class="sub">Sign in to the portal</p>
+  <form id="loginForm" onsubmit="return doLogin(event)">
+    <label for="username">Username</label>
+    <input id="username" type="text" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required oninput="validatePassword(this.value)" />
+    <div class="password-requirements" id="passwordReqs" style="display:none;">
+      <strong>Password must contain:</strong>
+      <ul>
+        <li id="req-length" class="fail">• At least 8 characters</li>
+        <li id="req-upper" class="fail">• One uppercase letter</li>
+        <li id="req-lower" class="fail">• One lowercase letter</li>
+        <li id="req-number" class="fail">• One number</li>
+        <li id="req-special" class="fail">• One special character (!@#$%^&* etc.)</li>
+      </ul>
+    </div>
+    <button class="btn" id="loginBtn" type="submit" disabled>Sign In</button>
+    <div class="loader" id="loader">Authenticating...</div>
+    <div class="error" id="errorMsg">Invalid username or password</div>
+  </form>
+</div>
+<script src="supabase-demo.js?v=3"></script>
+<script>
+var ADMIN_SESSION_MS = 3 * 60 * 60 * 1000;
+
+// Clear stale session
+try {
+  var old = JSON.parse(localStorage.getItem('wasl_admin'));
+  if (old && old.expires_at && Date.now() >= old.expires_at) localStorage.removeItem('wasl_admin');
+} catch(e) {}
+
+if (typeof SUPABASE_URL === 'undefined') {
+  document.getElementById('loginBtn').disabled = true;
+  document.getElementById('loader').textContent = 'ERROR: supabase-demo.js failed to load';
+  document.getElementById('loader').style.display = 'block';
+}
+try {
+  if (sessionStorage.getItem('wasl_admin_expired') === '1') {
+    sessionStorage.removeItem('wasl_admin_expired');
+    var expiredMsg = document.getElementById('errorMsg');
+    expiredMsg.textContent = 'Your admin session expired. Please sign in again.';
+    expiredMsg.style.display = 'block';
+  }
+} catch(e) {}
+var API = (SUPABASE_URL || '') + '/rest/v1';
+var HEADERS = {
+  'apikey': SUPABASE_ANON_KEY || '',
+  'Authorization': 'Bearer ' + (SUPABASE_ANON_KEY || ''),
+  'Content-Type': 'application/json',
+};
+
+async function sha256(str) {
+  var buf = new TextEncoder().encode(str);
+  var hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+function normalizeLoginText(str) {
+  return (str || '').trim().toLowerCase();
+}
+
+function validatePassword(pwd) {
+  // Only validate for NEW passwords, not for login
+  // Login should accept any password that matches the hash
+  var reqs = document.getElementById('passwordReqs');
+  if (!pwd || pwd.length === 0) {
+    reqs.style.display = 'none';
+    document.getElementById('loginBtn').disabled = false;
+    return;
+  }
+  reqs.style.display = 'block';
+  
+  var checks = {
+    length: pwd.length >= 8,
+    upper: /[A-Z]/.test(pwd),
+    lower: /[a-z]/.test(pwd),
+    number: /[0-9]/.test(pwd),
+    special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd)
+  };
+  
+  ['length', 'upper', 'lower', 'number', 'special'].forEach(function(key) {
+    var el = document.getElementById('req-' + key);
+    if (checks[key]) {
+      el.className = 'ok';
+      el.textContent = '✓ ' + el.textContent.substring(2);
+    } else {
+      el.className = 'fail';
+      el.textContent = '• ' + el.textContent.substring(2);
+    }
+  });
+  
+  // Allow login with any password (validation only for creating new passwords)
+  document.getElementById('loginBtn').disabled = false;
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  var btn = document.getElementById('loginBtn');
+  var loader = document.getElementById('loader');
+  var error = document.getElementById('errorMsg');
+  error.style.display = 'none';
+  btn.disabled = true;
+  loader.style.display = 'block';
+
+  var loginText = document.getElementById('username').value.trim();
+  var password = document.getElementById('password').value;
+  var hash = await sha256(password);
+
+  try {
+    var users = [];
+    
+    // Check if login text looks like an email
+    var isEmail = loginText.indexOf('@') > 0;
+    
+    // Try username first (most common)
+    var url = API + "/admin_users?username=eq." + encodeURIComponent(loginText.toLowerCase()) + "&select=*";
+    console.log('Username login:', url);
+    var r = await fetch(url, { headers: HEADERS });
+    if (r.ok) {
+      var text = await r.text();
+      users = JSON.parse(text) || [];
+    }
+    
+    // If no users found by username and looks like email, try email
+    if ((!users || users.length === 0) && isEmail) {
+      url = API + "/admin_users?email=eq." + encodeURIComponent(loginText.toLowerCase()) + "&select=*";
+      console.log('Email login:', url);
+      r = await fetch(url, { headers: HEADERS });
+      if (r.ok) {
+        text = await r.text();
+        users = JSON.parse(text) || [];
+      }
+    }
+    
+    // Check password
+    if (Array.isArray(users) && users.length > 0 && users[0].password_hash === hash) {
+      var u = users[0];
+      localStorage.setItem('wasl_admin', JSON.stringify({
+        username: u.username,
+        email: u.email,
+        role: u.role,
+        display_name: u.display_name || u.username,
+        logged_in_at: Date.now(),
+        expires_at: Date.now() + ADMIN_SESSION_MS,
+      }));
+      window.location.replace('admin.html');
+    } else {
+      error.textContent = 'Invalid username/email or password';
+      error.style.display = 'block';
+      btn.disabled = false;
+      loader.style.display = 'none';
+    }
+  } catch (e) {
+    error.textContent = 'Connection error: ' + e.message;
+    error.style.display = 'block';
+    btn.disabled = false;
+    loader.style.display = 'none';
+  }
+}
+
+// Already logged in with valid session? redirect
+try {
+  var s = JSON.parse(localStorage.getItem('wasl_admin'));
+  if (s && s.username) {
+    if (!s.expires_at) {
+      s.logged_in_at = Date.now();
+      s.expires_at = Date.now() + ADMIN_SESSION_MS;
+      localStorage.setItem('wasl_admin', JSON.stringify(s));
+    }
+    if (Date.now() < s.expires_at) window.location.replace('admin.html');
+    else localStorage.removeItem('wasl_admin');
+  }
+} catch(e) {}
+</script>
+</body>
+</html>
